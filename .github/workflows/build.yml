@@ -1,0 +1,40 @@
+
+name: Build Minecraft Mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Source
+        run: |
+          mkdir source
+          unzip -o The_Broken_Signal_Forge_1.20.1_Source.zip -d source
+
+      - name: Build Mod
+        run: |
+          WRAPPER=$(find source -name gradlew -type f | head -n 1)
+          test -n "$WRAPPER"
+          cd "$(dirname "$WRAPPER")"
+          chmod +x gradlew
+          ./gradlew build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minecraft-Mod-JAR
+          path: source/**/build/libs/*.jar
